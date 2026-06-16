@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2e7d32" />
+  <title>Pflanzen-Rallye</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Botanischer Garten Berlin</p>
+      <h1>Pflanzen-Rallye</h1>
+    </div>
+    <button id="teacherOpenBtn" class="icon-btn" aria-label="Lehrkraftbereich öffnen">⚙️</button>
+  </header>
+
+  <main>
+    <section id="startView" class="screen active">
+      <div class="hero card">
+        <h2>Team starten</h2>
+        <p>Findet Pflanzen vor Ort, macht Beweisfotos und begründet eure Beobachtungen. Google/KI darf Begriffe erklären, aber die Lösung muss vor Ort bewiesen werden.</p>
+
+        <label for="studentName">Name / Kürzel</label>
+        <input id="studentName" autocomplete="name" placeholder="z. B. Yusuf" />
+
+        <label for="teamName">Teamname</label>
+        <input id="teamName" placeholder="z. B. Blattdetektive" />
+
+        <label for="teamPin">Team-PIN</label>
+        <input id="teamPin" inputmode="numeric" maxlength="6" placeholder="4–6 Zahlen, z. B. 1234" />
+        <p class="hint">Die PIN schützt euer Team vor versehentlichem Überschreiben auf demselben Gerät.</p>
+
+        <div class="row">
+          <button id="startBtn" class="primary">Rallye starten</button>
+          <button id="resumeBtn" class="secondary">Gespeicherte Rallye öffnen</button>
+        </div>
+      </div>
+
+      <div class="card compact">
+        <h3>Beweisregel</h3>
+        <p>Jede Aufgabe zählt nur mit Foto, Standort und eigener Beobachtung. Auf dem Foto sollte eure Teamkarte oder ein Zettel mit Teamnamen sichtbar sein.</p>
+      </div>
+    </section>
+
+    <section id="rallyView" class="screen">
+      <div class="sticky-progress">
+        <div class="progress-info">
+          <strong id="teamLabel">Team</strong>
+          <span id="progressText">0/8 erledigt</span>
+        </div>
+        <div class="progress"><span id="progressBar"></span></div>
+      </div>
+
+      <nav class="tabs" aria-label="Navigation">
+        <button data-tab="tasks" class="active">Aufgaben</button>
+        <button data-tab="qr">QR/Ortscode</button>
+        <button data-tab="export">Abgabe</button>
+      </nav>
+
+      <section id="tasksTab" class="tab-panel active">
+        <div id="taskList"></div>
+      </section>
+
+      <section id="qrTab" class="tab-panel">
+        <div class="card">
+          <h2>QR- oder Ortscode eintragen</h2>
+          <p>Wenn an einem Ort ein QR-Code hängt, öffnet er diese App mit einem Code. Falls das nicht klappt, könnt ihr den Code hier manuell eintragen.</p>
+          <label for="qrInput">Ortscode</label>
+          <input id="qrInput" placeholder="z. B. BG-ARZ-01" />
+          <button id="saveQrBtn" class="primary">Code speichern</button>
+          <p id="qrStatus" class="hint"></p>
+        </div>
+        <div class="card">
+          <h3>Gesammelte Codes</h3>
+          <ul id="collectedCodes"></ul>
+        </div>
+      </section>
+
+      <section id="exportTab" class="tab-panel">
+        <div class="card">
+          <h2>Abgabe</h2>
+          <p>Exportiert eure Ergebnisse am Ende. JSON enthält alle Angaben und kleine Foto-Vorschauen. CSV ist für Tabellen geeignet.</p>
+          <div class="row">
+            <button id="exportJsonBtn" class="primary">JSON herunterladen</button>
+            <button id="exportCsvBtn" class="secondary">CSV herunterladen</button>
+          </div>
+          <button id="copySummaryBtn" class="secondary full">Zusammenfassung kopieren</button>
+          <textarea id="summaryOutput" readonly placeholder="Hier erscheint eure Zusammenfassung..."></textarea>
+        </div>
+      </section>
+    </section>
+
+    <section id="teacherView" class="screen">
+      <div class="card">
+        <h2>Lehrkraftbereich</h2>
+        <label for="teacherPin">Lehrkraft-PIN</label>
+        <input id="teacherPin" type="password" inputmode="numeric" placeholder="Standard: 2468" />
+        <button id="teacherLoginBtn" class="primary">Öffnen</button>
+      </div>
+
+      <div id="teacherPanel" class="hidden">
+        <div class="card">
+          <h2>Dashboard</h2>
+          <p>Hier können exportierte Team-Dateien importiert, bewertet und als CSV ausgegeben werden. Live-Anwesenheit/Fortschritt läuft zusätzlich über die eingebundene tracker.js/Supabase-Session.</p>
+          <div class="row">
+            <label class="file-btn">JSON-Export importieren<input id="importJson" type="file" accept="application/json" hidden /></label>
+            <button id="exportGradesBtn" class="secondary">Bewertungen als CSV</button>
+            <button id="printQrBtn" class="secondary">QR-/Ortscodes drucken</button>
+          </div>
+        </div>
+        <div id="teacherDashboard"></div>
+        <div class="card" id="qrPrintArea">
+          <h2>QR-/Ortscodes</h2>
+          <p class="hint">Für echte QR-Codes: Diese URLs in einen QR-Code-Generator kopieren und im Garten an passenden Orten platzieren. Die App erkennt die Codes automatisch über den Linkparameter.</p>
+          <div id="qrCodeList"></div>
+        </div>
+      </div>
+      <button id="backBtn" class="secondary full">Zurück zur Rallye</button>
+    </section>
+  </main>
+
+  <template id="taskTemplate">
+    <article class="task card">
+      <button class="task-head" type="button">
+        <span>
+          <span class="task-kicker"></span>
+          <strong class="task-title"></strong>
+        </span>
+        <span class="task-state">offen</span>
+      </button>
+      <div class="task-body">
+        <p class="task-desc"></p>
+        <p class="task-area"></p>
+        <div class="anti-ai">Antwort zählt nur mit Beweisfoto, Standort und eigener Beobachtung.</div>
+        <div class="fields"></div>
+        <label>Beweisfoto</label>
+        <input class="photo-input" type="file" accept="image/*" capture="environment" />
+        <img class="preview" alt="Beweisfoto-Vorschau" />
+        <button class="delete-photo secondary" type="button">Foto löschen</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
